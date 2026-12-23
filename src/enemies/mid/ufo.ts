@@ -16,6 +16,8 @@
 //  and time. On long4 only generator filler sits in its window, never a hand-made cell (enemies/scripts.ts). The cost
 //  is the eaten filler's kills and pods, which the pods above stand in for (measured: docs/pacing.md 3.2).
 // =====================================================================
+import { HOLIDAY } from '../../holiday/flag';
+import { XUFO } from '../../holiday/tune';
 import { $ } from '../../state';
 import { PH, R, TAU, W, clamp, dist2, lerp, rr } from '../../core';
 import { sfx } from '../../audio';
@@ -72,6 +74,7 @@ export function spawnUfo(exitX = ufoGapEnd() - ufoDrift().exitLead, maxLeave = 1
     const hm = midHpMul('ufo', MID_SIM.ufo.et.hp); if (hm !== 1) { e.hp *= hm; e.max = e.hp; }
     ledger(e); e.swN = 0; opening(e); e.att = 1; // the swell opens the fight (its globs reach every spot: K1)
   }
+  if (HOLIDAY) { e.hp *= XUFO.hp; e.max = e.hp; } // HOLIDAY GRODIUS: a gentler Saucer (holiday/tune.ts)
   $.G.mini = e;
   meetMid('ufo');
 }
@@ -87,7 +90,8 @@ function onLash(e) {
   return dist2(px, py, dx * u, dy * u) < 6 * 6;
 }
 // g3 (DIFFICULTY-SPEC §2.3): the one rank rule, cad() (no pow term, no dial); short keeps its old line (layout parity)
-const cd = (e, ph2) => g3() ? cad(ph2 ? 52 : 78) : Math.round((ph2 ? 52 : 78) * (1 - .3 * ($.G.rank || 0)) * cdm()); // cdm: depth, src/depth.ts
+const cd0 = (e, ph2) => g3() ? cad(ph2 ? 52 : 78) : Math.round((ph2 ? 52 : 78) * (1 - .3 * ($.G.rank || 0)) * cdm()); // cdm: depth, src/depth.ts
+const cd = (e, ph2) => HOLIDAY ? Math.round(cd0(e, ph2) * XUFO.cad) : cd0(e, ph2); // HOLIDAY GRODIUS: a gentler Saucer (holiday/tune.ts)
 
 function updUfo(e) {
   const ph2 = midPh2(e);
@@ -166,7 +170,7 @@ function updUfo(e) {
     } else if (e.st === 'brood') { // the belly hatch dilates 40f, then a litter drops out
       if (R() < .3) drop(e.x + HATCH_O[0] + rr(-3, 3), e.y + HATCH_O[1] + 2, rr(-.4, .4), rr(.3, 1), 1.2, 4, 50);
       if (e.wt === 40) {
-        const kids = enemies.filter(q => q.kid && !q.dead).length, n = Math.min(8 - kids, (g3() ? litter() : 3 + Math.round(($.G.rank || 0) * 2)) + (ph2 ? 1 : 0)), g = { n, killed: 0 };
+        const kids = enemies.filter(q => q.kid && !q.dead).length, n = Math.min(8 - kids, Math.max(HOLIDAY ? 2 : 0, (g3() ? litter() : 3 + Math.round(($.G.rank || 0) * 2)) + (ph2 ? 1 : 0) - (HOLIDAY ? XUFO.kids : 0))), g = { n, killed: 0 };
         // the litter is a formation: kill all of it for a pod (it stands in for the filler it ate)
         for (let i = 0; i < n; i++) mk('hatch', e.x + HATCH_O[0] - i * 7, e.y + HATCH_O[1] + 4, { kid: 1, group: g, ph: R() * TAU, vy: (i % 2 ? 1 : -1) * rr(.4, 1.3), ...(g3() ? { own: e, ent: 2 } : null) }); // g3: they dive at the ship (diveKids)
         for (let k = 0; k < 16; k++) drop(e.x + HATCH_O[0], e.y + HATCH_O[1] + 2, rr(-1.5, 1.5), rr(0, 2), 1.5, R() < .5 ? 4 : 0, 80);
