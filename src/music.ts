@@ -2,6 +2,8 @@
 // Music: one looping track per slot, streamed through <audio> elements into the Web Audio master (so mute and
 // the master compressor apply). musicUpdate() runs every step and crossfades when the wanted track changes.
 // Files live in src/music/*.ogg (loudness-matched to -16 LUFS); credits in CREDITS.md.
+import { HOLIDAY } from './holiday/flag';
+import { xmasUrl, xmasWarm } from './holiday/jingle';
 import { $ } from './state';
 import { AU } from './audio';
 import { SET } from './save';
@@ -155,13 +157,14 @@ function ensure() {
     decks.push({ el, g, name: '' });
   }
   applyDrive(mixNow, lastLvl); // the interim tone drive applies from the first track, before any mix change
+  if (HOLIDAY) xmasWarm(AU.c.sampleRate); // HOLIDAY GRODIUS: start rendering its tracks (title first) once audio exists
   return true;
 }
 
 function play(name) {
   curName = name;
   if (!ensure()) return;
-  const t = AU.c.currentTime, url = URLS[`./music/${name}.ogg`];
+  const t = AU.c.currentTime, url = HOLIDAY && name.startsWith('xmas-') ? xmasUrl(name) : URLS[`./music/${name}.ogg`]; // HOLIDAY GRODIUS: its tracks are rendered at runtime (holiday/jingle.ts)
   const next = decks.find((d) => d !== cur) || decks[0];
   if (cur) {
     const old = cur;
@@ -183,7 +186,26 @@ function play(name) {
   next.g.gain.linearRampToValueAtTime(1, t + FADE);
 }
 
+/** HOLIDAY GRODIUS: its own track for this moment, or the regular one while it is still rendering (holiday/jingle.ts).
+ *  The title, the Infirmary, game over and its two stage bosses get theirs; the Open Orbit and Drive approaches get the
+ *  stage bed; the biome stages, the Maw and the Drive's fight keep their own tracks, for variety */
+function xmasWanted(w) {
+  const s = $.state, x = (n) => (xmasUrl(n) ? n : w);
+  if (s === 'title') return x('xmas-title');
+  if (s === 'shop') return x('xmas-shop');
+  if (s === 'over') return x('xmas-over');
+  if (!$.G || $.G.fork) return w;
+  const m = $.G.mini;
+  if (m && (m.k === 'santa' || m.k === 'rudolph')) return x('xmas-boss');
+  const r = row($.G.stage || 0);
+  if (r && (r.kind === 'orbit' || r.kind === 'drive') && !$.G.bossStarted && !(m && m.stageBoss) && !$.G.tally) return x('xmas-stage');
+  return w;
+}
 function wanted() {
+  const w = wanted0();
+  return HOLIDAY && w ? xmasWanted(w) : w;
+}
+function wanted0() {
   if (SET.music === false) return '';
   const s = $.state;
   if (s === 'shop' && lastState !== 'shop') shopVisits++;

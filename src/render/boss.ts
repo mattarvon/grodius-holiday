@@ -1,5 +1,7 @@
 // @ts-nocheck
 import { $ } from '../state';
+import { HOLIDAY } from '../holiday/flag';
+import { xmasDrive } from './xmas/hooks';
 import { C, W, ctx } from '../core';
 import { light } from '../render/util';
 import { drawDrive } from './gross/drive';
@@ -8,6 +10,7 @@ import { drawDrive } from './gross/drive';
 export function drawBoss(b) {
   // body, eye, guts, gauges and all the leaking: render/gross/drive.ts. null b = the aftermath of its rupture
   drawDrive(b);
+  if (HOLIDAY) xmasDrive(b); // HOLIDAY GRODIUS: the Drive's holiday dressing (render/xmas/bosses.ts)
   if (!b) return;
   light(b.x, b.y, 120, .8);
   if (b.laser) {

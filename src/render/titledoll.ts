@@ -9,6 +9,8 @@
 //    and over the run's first frames (titledoze.ts TOUT: 30 frames, half a second) it is drawn on top with the eyes
 //    snapped open and the fork working up out of the wound, held, then faded off the run. Render only: no sim frame waits
 // Render only: srnd for the drips, never the sim RNG; nothing allocated per frame once the layers have loaded.
+import { HOLIDAY } from '../holiday/flag';
+import { drawXmasNose } from './xmas/title';
 import { $ } from '../state';
 import { H, W, cv, ctx } from '../core';
 import { srnd, srr } from '../srnd';
@@ -60,6 +62,7 @@ const Q = { x: 0, y: 0, r: 0, al: 1, eye: HALF, rise: 0, draw: drawHi };
 function drawHi(D: CanvasRenderingContext2D, X: number, Y: number) {
   const K = $.DK;
   layer(D, 'face', X, Y, K);
+  if (HOLIDAY) drawXmasNose(D, X, Y, K); // HOLIDAY GRODIUS: the red nose (render/xmas/title.ts)
   layer(D, EYE_L[Q.eye], X, Y, K);
   layer(D, RISE_L[Q.rise], X, Y, K);
 }

@@ -2,6 +2,7 @@
 import { $ } from './state';
 import { type GoreMode, setGoreMode } from './fx/gorecap';
 import { migrateBest, slotGrades } from './gradekey';
+import { hkey } from './holiday/flag';
 
 // ---------------- persistence ----------------
 export const SET = {
@@ -28,7 +29,7 @@ $.meta = {
  *  the Descent 2 gate. A profile that owned level 2 keeps level 1 and gets this much biomass back (death.ts
  *  the profile's own migration constant) */
 export const HULL2_REFUND = 500; // DIFFICULTY-SPEC §2.2 / Decision 3A: the one source of this value
-const KEY = 'grodius.v1', BAK = 'grodius.v1.bak', BAD = 'grodius.v1.corrupt';
+const KEY = hkey('grodius.v1'), BAK = hkey('grodius.v1.bak'), BAD = hkey('grodius.v1.corrupt'); // hkey: the holiday page keeps its own profile (src/holiday/flag.ts)
 // a save that exists but won't parse is kept aside (BAD) before anything is written over it
 let unreadable = null;
 function readSave() {

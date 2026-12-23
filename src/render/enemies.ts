@@ -19,6 +19,8 @@ import { drawEliteAura, drawElitePus } from '../enemies/elite';
 import { KH } from '../enemies/butcherhook';
 import { drawDoll } from './doll';
 import { drawWatcher } from './watcher'; // THE WATCHER (g5)
+import { HOLIDAY } from '../holiday/flag';
+import { xmasFn, xmasOver } from './xmas/hooks'; // HOLIDAY GRODIUS reskins and dressing
 
 // --- enemies ---
 /** D61: a dive drone's U-turn tell (enemies/update.ts uTurn, 46 f): its lane, a dashed line out to the right edge
@@ -1038,6 +1040,8 @@ function tellGlint(x, y, k) {
   ctx.fillStyle = on ? '#fff2e8' : '#ff6a5a';
   ctx.fillRect(x - .5 - k, y - .5 - k, 1 + 2 * k, 1 + 2 * k);
 }
+/** HOLIDAY GRODIUS: kind e.k's draw, its holiday replacement when it has one (render/xmas/hooks.ts) */
+export const drawFor = (e) => (HOLIDAY && xmasFn(e.k)) || DRAW[e.k];
 export function drawEnemy(e) {
   if (e.k === 'hook') {
     const fx = e.x - 12 * Math.sin(e.rot),
@@ -1138,8 +1142,10 @@ export function drawEnemy(e) {
   ctx.translate(e.x + (e.flash ? srr(-1, 1) : 0), e.y);
   if (e.k === 'corpse' || e.k === 'hook') ctx.rotate(e.rot);
   if (e.flash) ctx.filter = 'brightness(2.6) saturate(.4)';
-  if (e.host && isCross(e)) { const T = HOST_TINT[e.host]; drawMidCross(ctx, e, DRAW[e.k], T.rgb, T.a); } // a crossover midboss takes its host biome's tint
-  else DRAW[e.k](ctx, e);
+  const dr = drawFor(e); // HOLIDAY GRODIUS: a reskinned kind draws its holiday art (render/xmas/hooks.ts)
+  if (e.host && isCross(e)) { const T = HOST_TINT[e.host]; drawMidCross(ctx, e, dr, T.rgb, T.a); } // a crossover midboss takes its host biome's tint
+  else dr(ctx, e);
+  if (HOLIDAY) xmasOver(ctx, e); // ...and its holiday dressing, under the same hit flash
   if (e.elite) drawElitePus(ctx, e); // ...and its pustules, under the hit-flash filter
   ctx.restore();
   ctx.globalAlpha = ga;

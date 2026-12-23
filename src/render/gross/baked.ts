@@ -108,7 +108,7 @@ export function drawBakedDeaths(c) {
       if (g.gore) g.gore(d.x, d.y, d.age, d);
     }
     if (d.age >= end) { DYING[i] = DYING[DYING.length - 1]; DYING.pop(); continue; }
-    if (g.body === false) continue;
+    if (g.body === false) { if (g.draw) g.draw(c, d, end); continue; } // g.draw: a drawn (unbaked) body, HOLIDAY GRODIUS's reskins (render/xmas/mid/)
     const a = d.age > end - 24 ? (end - d.age) / 24 : 1;
     c.save();
     c.globalAlpha = a;

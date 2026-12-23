@@ -30,6 +30,8 @@ const NOT_X: Record<string, number[]> = {
   'enemies/spawn.ts': [800], // kill score
   'enemies/mid/roster.ts': [2000], // part of a name: SQUID SAUCER 2000 (Matt, 2026-11-09)
   'flow.ts': [5000], // the lives bonus score
+  'holiday/jingle.ts': [2200, 3500, 5000], // HOLIDAY GRODIUS's synthesized music: filter Hz
+  'holiday/xsfx.ts': [800, 2200, 5200], // HOLIDAY GRODIUS's one-shots: filter Hz
   'fx/gorecap.ts': [4800], // the drop-array cap (FULL; r4-perf moved it from fx/spawn.ts)
   'midpick.ts': [1080], // a midboss leave clock in frames
   'mutations.ts': [800], // mutation costs

@@ -5,11 +5,12 @@
 //
 // Precedence for each setting: URL flag > LAB > default. The choice is a pure function (layoutChoice) so tests can
 // drive it without a DOM; the module keeps a cached copy of the stored LAB so draw code never touches storage.
+import { hkey } from './holiday/flag';
 import { LAYOUTS, layout, setLayout } from './layout';
 import { ROSTER, midRow } from './enemies/mid/roster';
 import { TIER_DEFAULT, type Tier, tierOf } from './tier';
 
-export const LAB_KEY = 'grodius.lab';
+export const LAB_KEY = hkey('grodius.lab'); // hkey: the holiday page's own slot (src/holiday/flag.ts)
 
 /** the LAB's own values. layout: which descent a new run flies; mids: LS2's unfinished midbosses (`wip` rows in enemies/mid/roster.ts; biomes.ts stageMids reads it);
  *  cp: the checkpoint trigger, spec §4 option a (app kill or quit only, the default) or b (also on death; item H);

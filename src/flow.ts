@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { HOLIDAY } from './holiday/flag';
+import { coalOn, krampusTake } from './holiday/krampus';
 import { $ } from './state';
 import { PH, R, clamp, dist2, pick, ri, rr, swapRm } from './core';
 import { lv, save } from './save';
@@ -243,6 +245,7 @@ export function resetPlayer(keepGuns) {
     bank: 0,
     rig: rigFresh()
   };
+  if (HOLIDAY && keepGuns) coalOn($.P); // HOLIDAY GRODIUS: every new life starts with the coal on (holiday/krampus.ts)
 }
 /** D63: the most FULL pods a death gives back (economy.ts HardSet recover; Infinity on short: everything) */
 const recoverCap = () => ECON[econId()].hard?.recover ?? Infinity;
@@ -333,6 +336,7 @@ export function killPlayer() {
   deathCost($.G);
   splat(rr(120, 360), rr(60, 180), 3);
   sfx.die();
+  if (HOLIDAY) krampusTake($.G, $.P); // HOLIDAY GRODIUS: Krampus takes the ship (holiday/krampus.ts, render/xmas/krampus.ts)
   // SLAB's GRODIUS BITCH (src/sfx/startgame/, the folder name is historical) over a death in a late boss fight (Matt,
   // 2026-11-24; voice/deathline.ts), every such death, BITCH_AT after the blast. Audio only: sample() draws ar(), never
   // R(), and does nothing with no running context (the harness). Queued after voiceCutQuips (quips only) ran; the

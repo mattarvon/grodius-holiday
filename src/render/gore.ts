@@ -3,7 +3,9 @@ import { $ } from '../state';
 import { C, DC, H, TAU, W, ctx } from '../core';
 import { decals, drops, gibs, mists } from '../world';
 import { eye } from '../render/eyes';
-import { DRAW } from '../render/enemies';
+import { drawFor } from '../render/enemies';
+import { HOLIDAY } from '../holiday/flag';
+import { xmasOver } from './xmas/hooks';
 import { drawMidCross } from './gross/midbosses';
 import { HOST_TINT, isCross } from '../enemies/midhost';
 import { biomeMist, splatCols } from '../biomes';
@@ -146,8 +148,10 @@ function drawHalf(c, q) {
   c.clip();
   c.translate(0, -side * 3);
   $.EYE_LOW = 1;
-  if (e.host && isCross(e)) { const T = HOST_TINT[e.host]; drawMidCross(c, e, DRAW[e.k], T.rgb, T.a); } // a crossover's halves keep its host tint
-  else DRAW[e.k](c, e);
+  const dr = drawFor(e); // HOLIDAY GRODIUS: a reskinned kind tears as itself
+  if (e.host && isCross(e)) { const T = HOST_TINT[e.host]; drawMidCross(c, e, dr, T.rgb, T.a); } // a crossover's halves keep its host tint
+  else dr(c, e);
+  if (HOLIDAY) xmasOver(c, e);
   $.EYE_LOW = 0;
   c.restore();
   c.strokeStyle = '#5a050a';

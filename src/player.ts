@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { HOLIDAY } from './holiday/flag';
+import { coalChoke, coalK } from './holiday/krampus';
 import { $ } from './state';
 import { pk, perkTick, lastGasp, ribShards, twitchB } from './perks';
 import { ECON, bankBio, econId } from './economy';
@@ -340,7 +342,11 @@ export function fire() {
     t: 0,
     ...o
   });
-  if ($.P.laser) {
+  const choked = HOLIDAY && $.P.coal > 0; // HOLIDAY GRODIUS: the coal on the nose takes the main gun's shot (holiday/krampus.ts)
+  if (choked) {
+    $.P.cd = Math.max(3.5, 7 / rate) + rem;
+    coalChoke($.P);
+  } else if ($.P.laser) {
     // ARC: fractional cooldown (remainder carries) so every rate step counts; hard floor so it can't hose
     $.P.cd = Math.max(5, 9 / rate) + rem;
     for (let j = 0; j < org.length; j++) {
@@ -463,7 +469,7 @@ export function updatePlayer() {
   if ($.P.slow > 0) $.P.slow--;
   if (pk('glass') && $.P.shield > 1) $.P.shield = 1;
   perkTick(hurt);
-  const sp = (1.25 + $.P.speed * .42) * (1 + .08 * pk('spd')) * ($.P.slow > 0 ? .45 : 1);
+  const sp = (1.25 + $.P.speed * .42) * (1 + .08 * pk('spd')) * ($.P.slow > 0 ? .45 : 1) * (HOLIDAY ? coalK($.P) : 1); // the coal (HOLIDAY GRODIUS)
   // SNOT ROCKET: periodic piercing glob
   if (pk('snot') && $.state === 'play' && ($.G.t % (pk('snot') > 1 ? 150 : 240)) === 0) {
     shots.push(snotGlob($.P.x, $.P.y));
@@ -478,8 +484,9 @@ export function updatePlayer() {
   let mx = dx * sp,
     my = dy * sp;
   if (touch.dx || touch.dy) {
-    mx += clamp(touch.dx, -9, 9);
-    my += clamp(touch.dy, -9, 9);
+    const ck = HOLIDAY ? coalK($.P) : 1; // the coal slows a drag too, or a phone would never feel it
+    mx += clamp(touch.dx, -9, 9) * ck;
+    my += clamp(touch.dy, -9, 9) * ck;
     touch.dx = touch.dy = 0;
   }
   const px0 = $.P.x, py0 = $.P.y;

@@ -1,4 +1,7 @@
 // @ts-nocheck
+import { HOLIDAY } from '../holiday/flag';
+import { XW } from '../holiday/words';
+import { drawXmasLogo, drawXmasTitleBack, drawXmasTitleFront } from './xmas/title';
 import { $ } from '../state';
 import { C, FONT_D, FONT_H, H, PH, TAU, W, ctx, hash, psBtn, sstep, swapRm } from '../core';
 import { srnd, srr, sri } from '../srnd';
@@ -112,12 +115,14 @@ export function drawTitle() {
     if (d.y > H) swapRm(drops, i);
   }
   drawDrops();
+  if (HOLIDAY) drawXmasTitleBack(); // HOLIDAY GRODIUS: snow (render/xmas/title.ts)
   ctx.fillStyle = 'rgba(2,3,6,.55)';
   ctx.fillRect(0, 0, W * .56, H);
   drawTitleHead();
   const gx = srnd() < .04 ? sri(-4, 4) : 0;
   txt('GRODIUS', TITLE.logo.x + gx + 2, TITLE.logo.y + 2, '#1a0003', 'left', TITLE.logo.size, FONT_D);
   txt('GRODIUS', TITLE.logo.x + gx, TITLE.logo.y, '#b3121a', 'left', TITLE.logo.size, FONT_D);
+  if (HOLIDAY) { drawXmasLogo(gx); drawXmasTitleFront(); } // HOLIDAY over the logo, and the lights
   if (srnd() < .05) {
     {
       const y = 40 + sri(0, 40),
@@ -128,7 +133,7 @@ export function drawTitle() {
   if (!SET.asked && !$.gate) {
     txt('THIS GAME HAS FLASHING IMAGES.', 28, 96, '#f0c8c8');
     txt('YOU CAN CHANGE THIS LATER IN OPTIONS.', 28, 142, '#8fa3b8');
-  } else txt('DERELICT MERIDIAN // NEPTUNE ORBIT', TITLE.sub.x, TITLE.sub.y, '#6d8094');
+  } else txt(HOLIDAY ? XW.tag : 'DERELICT MERIDIAN // NEPTUNE ORBIT', TITLE.sub.x, TITLE.sub.y, '#6d8094');
   if ($.gate) {
     $.menuBoxes = [];
     if (($.T >> 5) % 2 === 0) txt(touch.used || matchMedia('(pointer: coarse)').matches ? 'TAP TO DESCEND' : 'PRESS ANY KEY', 40, 140, '#e0242c', 'left', 10);

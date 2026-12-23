@@ -4,13 +4,14 @@
 // enemies/bullets/pods are never stored, and the restore path (item H) rebuilds terrain and the script from these
 // fields. Nothing here is wired to a trigger yet: H adds CP0/CP1, the Android pause re-write and RESUME.
 // One slot, under its own key, separate from the meta save (grodius.v1) so a bad run blob can never cost meta.
+import { hkey } from './holiday/flag';
 import { $ } from './state';
 import { LAYOUTS, lastStage, layout, layoutRev, nSlots, row, setLayout, slotRow, stageOfSlot } from './layout';
 import { HOME, MIDS } from './midpick';
 import { SETS_PER_STAGE, isSetId } from './setdraw';
 import { TIER_DEFAULT } from './tier';
 
-export const RUN_KEY = 'grodius.run';
+export const RUN_KEY = hkey('grodius.run'); // hkey: the holiday page's own slot (src/holiday/flag.ts)
 /** bump when the allowlist changes meaning; a blob with any other version is discarded, never migrated */
 export const RUN_V = 2; // 2: item H wired it (pickQ, boostReq, cpN, stT; seal stored as earned)
 

@@ -79,8 +79,13 @@ export const ROSTER: readonly MidRow[] = [...CORE, ...ICE, ...ACID, ...FIRE, ...
 export const BIOME_POOLS: readonly string[] = ['ice', 'acid', 'fire', 'snot'];
 /** a kind's row, or undefined */
 export const midRow = (k: string): MidRow | undefined => ROSTER.find((r) => r.k === k);
+/** HOLIDAY GRODIUS (holiday/index.html sets the flag before any module loads; read off globalThis so this file stays a leaf):
+ *  the holiday names, shown wherever MID_NAMES reaches the screen (the WARNING banner, the HP bar). The rows are unchanged */
+const XMAS_NAMES: Record<string, string> = (globalThis as { __GRODIUS_HOLIDAY?: number }).__GRODIUS_HOLIDAY
+  ? { choir: 'THE ABOMINABLE', cyst: 'THE STOCKING', prentice: 'THE LITTLE HELPER', brood: 'THE ORNAMENT MOTHER' }
+  : {};
 /** every kind's name, wherever it fights */
-export const MID_NAMES: Readonly<Record<string, string>> = Object.fromEntries(ROSTER.map((r) => [r.k, r.name]));
+export const MID_NAMES: Readonly<Record<string, string>> = Object.fromEntries(ROSTER.map((r) => [r.k, XMAS_NAMES[r.k] || r.name]));
 /** the biome-stage candidates in roster order: finished kinds, plus the WIP ones when the flag is on (src/lab.ts midsWip).
  *  Phase 1 of spec §6.3: a stage draws from every biome pool, home preferred; narrowing to the stage's own pool is a
  *  picker rule for when the pools are full, not a registry one */

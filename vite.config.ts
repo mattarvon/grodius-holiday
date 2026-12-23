@@ -5,7 +5,8 @@ const WT = fileURLToPath(new URL('./.claude/worktrees/', import.meta.url)).repla
 import { booth } from './tools/booth/plugin.ts';
 export default defineConfig({
   base: './',
-  build: { target: 'es2022', assetsInlineLimit: 0 },
+  // two pages: the game, and HOLIDAY GRODIUS at /holiday/ (src/holiday/flag.ts; the same code, its flag set by its page)
+  build: { target: 'es2022', assetsInlineLimit: 0, rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)), holiday: fileURLToPath(new URL('./holiday/index.html', import.meta.url)) } } },
   // the voice booth (tools/booth/README.md): apply 'serve', so it is never in a build
   plugins: [booth()],
   server: {

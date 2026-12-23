@@ -1,4 +1,9 @@
 // @ts-nocheck
+import { HOLIDAY } from '../holiday/flag';
+import { drawXmShot } from './xmas/shots';
+import { drawPresent } from './xmas/reskin';
+import { xmasBack, xmasFront, xmasLit, xmasTerrain } from './xmas/hooks';
+import { drawCoal, drawKrampus } from './xmas/krampus';
 import { $ } from '../state';
 import { drawBiomeFX } from '../biomes';
 import { pk, xpNeed, perkName, perkDesc, perkReq, perkCost, perkMax, perkFX, perkFlavor } from '../perks';
@@ -306,7 +311,7 @@ export function drawHUD() {
     }
     if (m.bars) {
       const n = m.bars.filter(b => !b.dead && b.k === 'nailbar').length; // nail bars only: the Butcher's meat hooks live in e.bars too (W4b)
-      if (n) txtOutlined(n + ' NAIL BARRIERS', W / 2, y + 5, '#8fa3b8', 'center', 7);
+      if (n) txtOutlined(n + (HOLIDAY ? ' FROZEN CREW' : ' NAIL BARRIERS'), W / 2, y + 5, '#8fa3b8', 'center', 7); // HOLIDAY GRODIUS: the Abominable's bars are crewmen in ice
     }
   }
   if ($.G.tally && $.state !== 'pause') drawTally();
@@ -333,12 +338,14 @@ export function drawHUD() {
     const b = ban,
       a = Math.min(1, b.t / 30, (b.ml - b.t) / 12),
       fl = (b === LURCH ? hash($.T * .731) : srnd()) < .06 ? .4 : 1; // the HUD's own banner never draws srnd(): drops.length is in the harness sig, and the fx stream feeds it
+    // HOLIDAY GRODIUS: a boss readout lands with the stage-clear card (y 52..168), so while the card is up it sits under it
+    const by = HOLIDAY && $.G.tally && $.G.tally.t > 0 ? 174 : PH * .36;
     ctx.globalAlpha = a * fl;
     ctx.fillStyle = 'rgba(0,0,0,.5)';
-    ctx.fillRect(0, PH * .36, W, b.sub ? 48 : 36);
-    txt(b.text, W / 2 + 1, PH * .36 + 5, '#000', 'center', 28, FONT_D);
-    txt(b.text, W / 2, PH * .36 + 4, b.col, 'center', 28, FONT_D);
-    if (b.sub) txt(b.sub, W / 2, PH * .36 + 36, '#cfd9e3', 'center');
+    ctx.fillRect(0, by, W, b.sub ? 48 : 36);
+    txt(b.text, W / 2 + 1, by + 5, '#000', 'center', 28, FONT_D);
+    txt(b.text, W / 2, by + 4, b.col, 'center', 28, FONT_D);
+    if (b.sub) txt(b.sub, W / 2, by + 36, '#cfd9e3', 'center');
     ctx.globalAlpha = 1;
   }
   if ($.G.log) {
@@ -426,6 +433,7 @@ export function drawEShots() {
   for (const s of eshots) glow(s.x, s.y, s.fs ? 7 + 6 * s.fs : (s.k === 'spike' ? 6.5 : s.k === 'glob' ? 5.2 : 3.4) * EGLOW, '150,255,40', .7 * pul); // fs: a fork drawn bigger (THE KEEPSAKE's mobile forks)
   ctx.globalCompositeOperation = 'source-over';
   for (const s of eshots) {
+    if (s.xm && HOLIDAY && drawXmShot(s)) continue; // HOLIDAY GRODIUS's parcels and coal (render/xmas/shots.ts), still enemy green
     if (s.fk) { // THE KEEPSAKE's forks (a glob's arc or a spike's line, tines first): pale steel over the enemy-fire glow
       const a = Math.atan2(s.vy, s.vx), f = s.fs || 1, b = 6 * f - 3; // fs: drawn at the mobile's scale, its tines' tip on the shot
       // a mobile fork falling straight is the atlas's baked one, its tips 3 px past the shot (as the line fork's were)
@@ -483,6 +491,7 @@ export function drawEShots() {
 }
 export function drawWorld() {
   drawBG();
+  if (HOLIDAY) xmasBack(); // HOLIDAY GRODIUS: the stage's holiday sky and far layers (render/xmas/stage.ts)
   if ($.P && $.P.alive) {
     light($.P.x + 20, $.P.y, 95, 1);
     light($.P.x, $.P.y, 40, 1);
@@ -496,6 +505,7 @@ export function drawWorld() {
   drawBakedDeaths(ctx); // src/render/gross/baked.ts: the baked bosses' corpses and their gore
   drawTerrain();
   drawDecor();
+  if (HOLIDAY) xmasTerrain(); // HOLIDAY GRODIUS: snow, ice and the crew's lights on the walls
   drawDecals();
   for (const e of enemies) if (e.k === 'eye') drawEnemy(e);
   drawGibs();
@@ -566,16 +576,19 @@ export function drawWorld() {
     ctx.arc(x, y, (c.choice ? 10 : 8) + pul * 1.5, 0, TAU);
     ctx.stroke();
     if (c.choice) txt('FULL LEVEL', x, y + 11, '#ffd23a', 'center', 7);
-    ctx.fillStyle = '#7f909f';
-    ctx.fillRect(x - 6, y - 2.5, 2, 5);
-    ctx.fillRect(x + 4, y - 2.5, 2, 5);
-    ctx.fillStyle = 'rgba(220,235,255,.35)';
-    ctx.fillRect(x - 4, y - 2.5, 8, 5);
-    const lvq = Math.sin(c.t * .15) * .6;
-    ctx.fillStyle = hx;
-    ctx.fillRect(x - 4, y - .5 + lvq, 8, 3 - lvq);
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(x - 3, y - 2, 2, 1);
+    if (HOLIDAY) drawPresent(ctx, x, y, hx, c.t); // HOLIDAY GRODIUS: the pod is a parcel tied in its slot colour
+    else {
+      ctx.fillStyle = '#7f909f';
+      ctx.fillRect(x - 6, y - 2.5, 2, 5);
+      ctx.fillRect(x + 4, y - 2.5, 2, 5);
+      ctx.fillStyle = 'rgba(220,235,255,.35)';
+      ctx.fillRect(x - 4, y - 2.5, 8, 5);
+      const lvq = Math.sin(c.t * .15) * .6;
+      ctx.fillStyle = hx;
+      ctx.fillRect(x - 4, y - .5 + lvq, 8, 3 - lvq);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x - 3, y - 2, 2, 1);
+    }
     {
       let lb = bl ? 'PURGE' : gen ? 'POWER' : SLOTS[ty] || '?';
       if (!bl && !c.choice && $.P && ty >= 0 && !slotMaxed(ty)) {
@@ -592,12 +605,14 @@ export function drawWorld() {
   }
   drawShots();
   drawContraptionFX();
+  if (HOLIDAY) drawKrampus(); // HOLIDAY GRODIUS: Krampus takes the ship while it is dead
   if ($.P && $.P.alive) {
     for (let i = 0; i < $.P.options; i++) {
       const o = optPos(i);
       drawWraith(o.x, o.y, i);
     }
     if (!($.P.inv > 0 && ($.T >> 2) % 2)) drawShip(ctx, $.P.x - ($.P.kick || 0), $.P.y, $.P.bank, 1, 1); // kick: gun recoil
+    if (HOLIDAY) drawCoal(); // HOLIDAY GRODIUS: the coal on the nose (render/xmas/krampus.ts)
     if ($.P.aegis > 0) {
       const k = $.P.aegis / 12;
       ctx.lineCap = 'round';
@@ -659,8 +674,10 @@ export function drawWorld() {
   const sc = $.G.scroll;
   let dk = AMT.corr(sc) * .62 + AMT.core(sc) * .3;
   if ($.G.flick > 0 && SET.flashes) dk = Math.min(.9, dk + .3);
+  if (HOLIDAY) xmasFront(); // HOLIDAY GRODIUS: near snowfall, under the dark
   flushLo();
   drawLighting(dk);
+  if (HOLIDAY) xmasLit(); // HOLIDAY GRODIUS: bulb glows over the dark
 }
 
 // --- screens ---

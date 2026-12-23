@@ -15,6 +15,7 @@
 //     rewriteTerrain: `arena` as movement C
 // =====================================================================
 import { MID_ET } from '../mid/roster';
+import { HOLIDAY } from '../../holiday/flag';
 
 /** a stage boss's sim side, given to defineBoss by enemies/boss/<k>.ts */
 export interface BossSim {
@@ -58,12 +59,16 @@ export function defineBoss(k: string, sim: BossSim): void {
 /** the biome slot THE KEEPSAKE takes the boss of: the second biome stage (stage n-3 on long4). By slot, never by world x,
  *  so a layout that stretches its rows (D31) moves it with them */
 export const KEEPSAKE_SLOT = 1;
+/** HOLIDAY GRODIUS's stage bosses by biome slot (Matt, 2026-12-22: "a rotting Santa boss, then a Rudolph-head boss"):
+ *  SAINT NICK, EXHUMED ends the first biome stage, THE LEAD REINDEER the second. Read only when HOLIDAY is set */
+export const HOLIDAY_BOSS: readonly string[] = ['santa', 'rudolph'];
 /** the registered boss that ends biome slot `slot` in descent `loop` (0-based), or null for the biome's own boss.
  *  Picker layouts only (short stays byte-identical: layout parity). Descent 1 always meets THE KEEPSAKE in that slot;
  *  from Descent 2 it alternates with the biome's home boss by descent number (Descent 2, 4, ... the home boss; 3, 5, ...
  *  THE KEEPSAKE again). No RNG:
  *  the build streams and the checkpoint rebuild see the same draws. Pure */
 export function bossFor(slot: number, loop: number, picker: boolean): string | null {
+  if (HOLIDAY && picker) return HOLIDAY_BOSS[slot] ?? null; // HOLIDAY GRODIUS (src/holiday/flag.ts): its own two, every descent
   if (!picker || slot !== KEEPSAKE_SLOT) return null;
   return (loop | 0) % 2 === 0 ? 'keepsake' : null;
 }

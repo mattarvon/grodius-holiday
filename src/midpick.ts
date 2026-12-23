@@ -23,6 +23,7 @@
 //  earlier stage this descent took it as a crossover, body exclusion removes it and the stage gets two crossovers.
 // =====================================================================
 
+import { HOLIDAY } from './holiday/flag';
 import { BIOME_POOLS, ROSTER, biomePool, type MidRow, type MidTag } from './enemies/mid/roster';
 export type { MidTag };
 
@@ -183,7 +184,7 @@ export function pickBiomeMids(st: MidState, b: string, L: number, rng: () => num
  *  registered stage boss, in the descents listed. THE KEEPSAKE's fight runs ~46 s, so its slot B stage is ~146 s
  *  without midboss B and over 170 s with it (D31 caps a stage at 150 s); breath 2 becomes a rest, and biome B's
  *  faucet loses that fight's pair, 10 -> 8 pods (ECO faucet). Measured by pod-probe tally_s (gate L6) and E2 */
-export const MID_DROP: Readonly<{ boss: readonly string[]; loops: readonly number[] }> = { boss: ['keepsake'], loops: [0] };
+export const MID_DROP: Readonly<{ boss: readonly string[]; loops: readonly number[] }> = { boss: HOLIDAY ? ['keepsake', 'rudolph'] : ['keepsake'], loops: [0] }; // rudolph: HOLIDAY GRODIUS's slot-B boss holds THE KEEPSAKE's slot, so its stage flies one midboss too
 /** how many midbosses a biome stage flies: 1 when its stage boss (registry.ts bossFor; null for the biome's own) is
  *  in MID_DROP for this descent (L = G.loop, 0-based), else 2. Pure */
 export const midsWanted = (bossK: string | null | undefined, L: number): 1 | 2 => (bossK && MID_DROP.boss.includes(bossK) && MID_DROP.loops.includes(L) ? 1 : 2);
