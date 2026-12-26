@@ -93,16 +93,16 @@ export function drawXmasLogo(gx: number) {
 }
 
 // the nose's place on the head, in title px from its origin (between the eyes; tools/prep_keepsake_title.py)
-const NOSE = { x: -3, y: 26, r: 8.4 };
+const NOSE = { x: 6.5, y: 23.5, r: 14.5 }; // on her own nose, big enough to read as a clown's from across the room (Matt, 2026-12-26)
 /** the red nose on THE KEEPSAKE's face, on the display canvas D at the head's origin (X, Y), K device px per title px */
 export function drawXmasNose(D: CanvasRenderingContext2D, X: number, Y: number, K: number) {
   const x = X + NOSE.x * K, y = Y + NOSE.y * K, r = NOSE.r * K;
   D.save();
   // what it was stuck on with, run down over the lip
-  D.fillStyle = 'rgba(70,6,10,.85)'; D.beginPath(); D.moveTo(x - r * .4, y + r * .6); D.lineTo(x - r * .1, y + r * 2.2); D.lineTo(x + r * .1, y + r * .6); D.fill();
-  D.beginPath(); D.ellipse(x - r * .02, y + r * 2.2, r * .16, r * .2, 0, 0, Math.PI * 2); D.fill();
+  D.fillStyle = 'rgba(70,6,10,.85)'; D.beginPath(); D.moveTo(x - r * .25, y + r * .6); D.lineTo(x - r * .1, y + r * 1.5); D.lineTo(x + r * .1, y + r * .6); D.fill();
+  D.beginPath(); D.ellipse(x - r * .02, y + r * 1.5, r * .1, r * .13, 0, 0, Math.PI * 2); D.fill();
   // the shadow it casts on the vinyl
-  D.fillStyle = 'rgba(30,10,8,.45)'; D.beginPath(); D.ellipse(x + r * .25, y + r * .35, r * 1.02, r * .95, .3, 0, Math.PI * 2); D.fill();
+  D.fillStyle = 'rgba(30,10,8,.45)'; D.beginPath(); D.ellipse(x + r * .1, y + r * .16, r * 1.02, r * .98, .3, 0, Math.PI * 2); D.fill();
   // the nose: red rubber gone dull, a scuff across it, the shine low and small
   const g = D.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
   g.addColorStop(0, '#d8463a'); g.addColorStop(.55, '#a3161a'); g.addColorStop(1, '#4e0709');

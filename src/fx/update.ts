@@ -7,6 +7,7 @@ import { srnd, srr, sri, spick } from '../srnd';
 import { SET } from '../save';
 import { AU, BANK, sample, sfx, thr } from '../audio';
 import { duckMusic } from '../music';
+import { HOLIDAY } from '../holiday/flag';
 import { AMT, ceilAt, decals, drops, flashes, floorAt, geysers, gibs, grav, mists, orbs, sparks, splats, texts } from '../world';
 import { addDecal, drop, gib, mist, spark, splat } from '../fx/spawn';
 import { SC, SOLID_FX, solidAt, solids } from '../solids';
@@ -240,6 +241,8 @@ export const OPENED_GAP = 20;
  *  while another line talks (queue: false) and inside OPENED_GAP, silent and windowless while the folder is empty */
 function opened() {
   if (!AU.c || AU.c.currentTime < (AU.openedAt ?? -1e9) + OPENED_GAP) return;
+  // HOLIDAY GRODIUS: Matty's ho ho ho in place of the regular take, which is a "ha ha" (src/sfx/carn5-xmas/)
+  if (HOLIDAY) { if (sample('carn5-xmas', { vol: 1.15, spread: .02, wet: .16, queue: false })) AU.openedAt = AU.c.currentTime; return; }
   if (sample('carn5', { vol: 1.15, spread: .02, wet: .16, queue: false })) AU.openedAt = AU.c.currentTime;
 }
 export function updateCombo() {

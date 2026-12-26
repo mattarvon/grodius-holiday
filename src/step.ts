@@ -18,6 +18,8 @@ import { updatePlayer } from './player';
 import { updateCaps, updateEShots, updateEnemies, updateShots } from './shots';
 import { decayFX, updateAmbient, updateCombo, updateFX } from './fx/update';
 import { stepContraptions } from './contraptions';
+import { HOLIDAY } from './holiday/flag';
+import { xmasTitleLine } from './holiday/xsfx';
 import { keyBack, menuNav, overItems, pauseItems, titleLine, stepArm, stepShop, titleItems } from './menus';
 import { cpStep } from './checkpoint';
 import { backPressed } from './backstep';
@@ -121,6 +123,7 @@ export function step() {
     // loading or the sound muted greets on the first frame it can; a muted launch never does. With no take in the
     // folder titleLine() is false every frame (one bank lookup, audio only) and the title stays quiet
     if (!$.gate && !titleGreeted) titleGreeted = titleLine() || SET.muted;
+    if (HOLIDAY && titleGreeted) xmasTitleLine(); // HOLIDAY GRODIUS: its own line after the greeting (holiday/xsfx.ts)
     if (!$.gate) {
       menuNav(titleItems());
       if (I.back && $.state === 'title') keyBack(); // a sub-menu closes; the root does nothing off the native app

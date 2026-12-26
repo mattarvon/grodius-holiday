@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { SET } from './save';
 import { duckMusic, curBiome } from './music';
+import { HOLIDAY } from './holiday/flag';
 import { BIOME_KILL, KILL_LAYER } from './audiomix';
 import { QUIPS } from './voice/quips';
 import { QUIP, normText, pickQuip, quipCat, quipLines, type QuipBag, type QuipMoment } from './voice/quiplist';
@@ -508,12 +509,14 @@ export const sfx = {
   // tone pass (D39): rewards fall and never resolve upward. pick was a C-major arpeggio up; now a minor 2nd down then a
   // tritone down (G#4 G4 C#4) on lowpassed saws, in the 200 Hz-1 kHz band a phone speaker carries
   pick() {
+    if (HOLIDAY && sample('xmas-pick', { vol: .8, spread: .04, wet: .1, prio: true })) return; // HOLIDAY GRODIUS: Matty's recording, if there is one
     [415.3, 392, 277.2].forEach((f, i) => tone({ at: i * .05, type: 'sawtooth', f, dur: .07, vol: .045, lp: 1100, q: 1.5 }));
   },
   /** power-ups, perk takes, menu confirms and the stage clear (stages.ts calls this; its sim is not touched). A falling
    *  m2 / tritone / m2 figure (D#4 D4 G#3 G3) over a slow swell of two low saws a semitone apart (G2/G#2), whose
    *  beating is the dark swell tone.md asks for at the stage clear */
   power() {
+    if (HOLIDAY && sample('xmas-power', { vol: .8, spread: .04, wet: .1, prio: true })) return; // HOLIDAY GRODIUS: Matty's recording, if there is one
     [311.1, 293.7, 207.7, 196].forEach((f, i) => tone({ at: i * .06, type: 'sawtooth', f, dur: .22, vol: .042, lp: 950, q: 2 }));
   },
   /** stage clear: the falling power figure over a dark swell of two saws a semitone apart (G2/G#2). Only the clear
