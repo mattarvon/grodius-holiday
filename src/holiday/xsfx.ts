@@ -5,7 +5,8 @@
 // The bells are the mode's signature: struck-bell partials (1, 2.76, 5.40, 8.93 x f, the classic inharmonic set), every
 // strike doubled 22-38 cents flat so the pair beats against itself: a sleigh bell left out in the cold too long, never a
 // clean jingle. The tone pass (D39) holds for everything else: no clean blip above ~1.2 kHz, dull and wet.
-import { AU, nz, thr, tone } from '../audio';
+import { AU, BANK, nz, sample, thr, tone } from '../audio';
+import { duckMusic } from '../music';
 
 let n = 0;
 /** a cheap deterministic 0..1 per call (audio-only variation) */
@@ -26,10 +27,25 @@ export function rattle(vol = .035, k = 7, len = .35, at = 0) {
   nz({ f: 5200, dur: len, vol: vol * .5, ft: 'bandpass', q: 2.5, wet: .2, at }); // the shells' hiss
 }
 
+let titleSaid = false;
+/** the title's holiday line (src/sfx/xmas-title/), once per launch: after SLAB's GRODIUS, over the title music, which
+ *  ducks under it. step.ts asks every title frame until the clip is decoded and plays. Audio only */
+export function xmasTitleLine() {
+  const L = BANK['xmas-title'];
+  if (titleSaid || !L?.length || !AU.c) return;
+  const at = Math.max(0, (AU.voice?.t1 ?? 0) - AU.c.currentTime) + .25;
+  if (!sample('xmas-title', { vol: 1, spread: 0, wet: .1, at, prio: true })) return;
+  titleSaid = true;
+  duckMusic(at + 3.4); // the words; the reverb tail rings out over the music coming back
+}
 const OK = () => AU.c && AU.c.state === 'running';
 /** the named holiday cues the bosses, Krampus and the coal call (src/enemies/boss/santa.ts, rudolph.ts; holiday/krampus.ts) */
 export function xsfx(k: string) {
   if (!OK() || thr('x' + k, k === 'thud' ? 70 : k === 'chip' ? 45 : 90)) return;
+  // Matty's recording (src/sfx/xmas-<cue>/) replaces the synth cue. The laugh is one take over the whole attack, so it
+  // never overlaps itself (solo), and the synth's three barks (heave) stay out from under it
+  if (sample('xmas-' + k, { vol: 1, spread: .04, wet: .2, prio: true, solo: k === 'laugh' })) return;
+  if (k === 'heave' && BANK['xmas-laugh']?.length) return;
   switch (k) {
     case 'warn': // a funeral toll: one low bell, its twin flat, then the rattle far off
       bell(196, .13, 3.4, 0, .7); bell(98, .08, 4, .05, .7); rattle(.025, 9, 1.1, 1.2); break;
