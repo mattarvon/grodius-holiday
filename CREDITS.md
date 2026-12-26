@@ -148,6 +148,29 @@ All repainted toward the game's palette; CC-BY / OGA-BY rows are the ones that r
 | THE KEEPSAKE midboss (`keepsake@6`, `keepsake-fork`) | THE KEEPSAKE sprite from photographs by Matt Arvon of his own unmarked antique doll (D7/D53); repainted (wig removed, fork, wound, grade) by `tools/prep_keepsake.py`, photos not in the repo | Matt Arvon | original, first-party (not CC) |
 | THE KEEPSAKE stage boss (`boss/keepsake-boss`: head x crack x tilt, eyes, wound, sleep-eye rocker, voice box) and title head (`title/doll_*`, `tools/prep_keepsake_title.py`) | first-party photographs by Matt Arvon of his own unmarked antique doll (D7/D53); cut out, de-wigged, repainted, cracked and tilt-baked by `tools/prep_keepsake_boss.py` (on `tools/prep_keepsake.py`), photos not in the repo | Matt Arvon | original, first-party (not CC) |
 
+## Holiday Grodius: SAINT NICK, his reindeer and his weapons (`src/sprites/xmas/`)
+Photographs, engravings and paintings, cut out, taken apart, re-posed, regraded and baked to game size for this game. Every
+source is changed. What was drawn rather than sourced (fire, blood, gut, sinew) is original.
+
+| Used for | Title | Creator | License | Source |
+|---|---|---|---|---|
+| The sleigh (sleigh.png, sleigh-back.png), regraded, plumes removed | Sleigh #3659 | Brewster & Co., 1881 (The Metropolitan Museum of Art) | CC0 1.0 | https://www.metmuseum.org/art/collection/search/364123 |
+| Santa's body: coat, fur mantle, chain, hands (santa-body.png), recoloured and rotted; harp and head removed | King David Playing the Harp (SM 1043).png | Peter Paul Rubens | Public domain (Public Domain Mark by the owner, Staedel Museum) | https://commons.wikimedia.org/wiki/File:King_David_Playing_the_Harp_(SM_1043).png |
+| Santa's face, hair, beard; hat brim and bobble cut from the beard (santa-head.png, santa-jaw.png) | Peter Paul Rubens - Head study of an old man with a curly beard.jpg | Peter Paul Rubens | Public domain (PD-old-100) | https://commons.wikimedia.org/wiki/File:Peter_Paul_Rubens_-_Head_study_of_an_old_man_with_a_curly_beard.jpg |
+| The exposed skull in the face; bone in present-burst; the skull in ornament | Memento Mori, "To This Favour" | William Michael Harnett (American, 1848–1892) | CC0 1.0 | https://clevelandart.org/art/1965.235 |
+| Red drapery -> the hat; the same drapery recoloured -> the sack (santa-sack.png) | Saint Jerome | Jusepe de Ribera (Spanish, 1591–1652) | CC0 1.0 | https://clevelandart.org/art/1961.219 |
+| Tree@4, tree-burst@6; the small foil boxes hung on it -> present@4, present-burst@6 and the presents in the sack | Sapin de Noël de Rue à Nuits-Saint-Georges 2024.jpg | Haldu | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Sapin_de_No%C3%ABl_de_Rue_%C3%A0_Nuits-Saint-Georges_2024.jpg |
+| Ornament@4; baubles in the sack | Christmas Baubles 7482.jpg | Birch Landing Home | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Christmas_Baubles_7482.jpg |
+| Candy-shard; cane in the sack | Candy-Cane-Classic.jpg | Evan-Amos | Public domain (PD-self) | https://commons.wikimedia.org/wiki/File:Candy-Cane-Classic.jpg |
+| The skull: a real reindeer skull with its dried sinew | Heads up | Rob Oo | CC BY 4.0 | https://www.flickr.com/photos/105105658@N03/32661987164 |
+| Both antlers (mirrored; the far one darkened) | Caribou antlers in the snow | USFWS Alaska | Public Domain Mark 1.0 | https://www.flickr.com/photos/54775250@N07/52827299522 |
+| Ribcage, spine, pelvis, neck, and a loose femur in the explosion; the ribs in `santa-split` | Skeleton of Caribou deer and hippopotamus. Field's Columbian Museum, Chicago (stereograph no. 2344, copyright 1896) | B. L. Singley / Keystone View Co.; Robert N. Dennis collection, NYPL | Public domain (PD-US) | https://commons.wikimedia.org/wiki/File:Skeleton_of_Caribou_deer_and_hippopotamus._Field%27s_Columbian_Museum,_Chicago,_Ill.,_U.S.A,_from_Robert_N._Dennis_collection_of_stereoscopic_views.jpg |
+| All leg bones and hooves, with the dried tissue at the joints | Skeleton of Sambar deer | Bhaiyaji Smile 123 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Skeleton_of_Sambar_deer.jpg |
+| The lower jaw (mule deer; mirrored, catalogue number painted out) | Odocoileus hemionus mandibles, YPM MAM 007305 | Yale Peabody Museum, Vertebrate Zoology | CC0 1.0 | https://www.gbif.org/occurrence/1039528537 |
+| Texture of the dried hide scraps | Reindeer skull | Kitty Terwolbeck | CC BY 2.0 | https://www.flickr.com/photos/59800091@N04/7902576546 |
+| Harness leather texture | Brown Leather | Poly Haven | CC0 1.0 | https://polyhaven.com/a/brown_leather |
+| Sleigh bell metal texture, mapped on a computed sphere | Rusty Metal 02 | Poly Haven | CC0 1.0 | https://polyhaven.com/a/rusty_metal_02 |
+
 ## Boss art photo sources (`src/sprites/boss/`, LS2-bossart)
 The baked boss atlases are painted by `tools/bossart/**` (Python, PIL). Real photographs give the tissue its micro-detail: each
 is warped, regraded and high-passed into a painted height field, never pasted whole. Raw files live in `assets-raw/bossart/`

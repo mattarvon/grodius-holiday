@@ -4,7 +4,10 @@
 // yellowed and clotted; the beard is matted dark at the mouth; one eye has gone milky and the other is a hole with a
 // pinpoint in it. He sits in the sleigh that brought him, its gilt corroded, its runners rimed; the harness is cut and
 // trails off the front. The sack on his back is full and something in it presses out.
-// Baked once into layers at 2x (render/xmas/paint.ts, seeded: the same corpse every time), posed per frame: the head
+// The look is Matt's pick (2026-12-26, "Rotting"): six photograph cut-outs in src/sprites/xmas/ (santa-*, sleigh*; sources
+// in CREDITS.md), all on one 160x130 canvas at game px, plus santa-split, the belly burst out through the sleigh's side.
+// drawArt() poses those. The painted corpse below is what shows until they have loaded, or if one fails to.
+// It is baked once into layers at 2x (render/xmas/paint.ts, seeded: the same corpse every time), posed per frame: the head
 // lolls, the jaw drops on THE LAUGH and THE COAL, the belly heaves, the sack bulges, and from the split on the belly is
 // open. Tells are in under(): the coal's aim line (dashed, then solid when it locks), the run's hatched lane.
 // Render only: e.t / $.T for motion, no RNG at draw, no allocation per frame.
@@ -13,6 +16,8 @@ import { PH, W, ctx } from '../../../core';
 import { glow, light } from '../../util';
 import { hatch } from '../../colmark';
 import { SN } from '../../../enemies/boss/_xmas';
+import { spr, sprReady } from '../../../sprites';
+import { drawSantaKit } from '../../xmas/santakit';
 import { PAL, blotch, drip, ell, layer, seeded, shade, speck, strands } from '../../xmas/paint';
 
 const S = 2; // layer px per game px
@@ -157,7 +162,43 @@ function put(c, cv, x, y, ox, oy, sx = 1, sy = 1, rot = 0) {
   c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(sx / S, sy / S); c.drawImage(cv, -ox, -oy); c.restore();
 }
 
+const ART = ['sleigh-back', 'santa-sack', 'santa-body', 'santa-jaw', 'santa-head', 'sleigh', 'santa-split'].map((k) => 'xmas/' + k);
+const artReady = () => ART.every(sprReady);
+/** where the sim's e.(x, y) falls on the art's canvas: puts the face (74, 34) in the head's hit circle and the lap in the belly's */
+const AX = 74 - HX * SN.z, AY = 34 - HY * SN.z;
+/** one layer, turned by rot about the canvas point (px, py), moved by (dx, dy), stretched by s from that point */
+function lay(c, k, px = 0, py = 0, rot = 0, dx = 0, dy = 0, s = 1) {
+  c.save(); c.translate(px - AX + dx, py - AY + dy); if (rot) c.rotate(rot); if (s !== 1) c.scale(s, s);
+  spr(c, k, 0, -px, -py, { ax: 0, ay: 0 }); c.restore();
+}
+function drawArt(c, e) {
+  const t = e.t2 || 0, w = e.wt || 0, st = e.st, dying = st === 'dying', dk = dying ? Math.min(1, w / SN.dieF) : 0;
+  const laughT = st === 'laugh' ? Math.min(1, w / SN.laughT) : 0, coalT = st === 'coal' ? Math.min(1, w / SN.coalT) : 0;
+  const sackB = st === 'gift' || st === 'orn' ? Math.min(1, w / SN.giftT) : e.arm || 0;
+  const open = Math.min(1, Math.max(laughT, coalT, (e.heave || 0) * 1.4, st === 'charge' ? 1 : 0, dying ? .5 + .5 * Math.sin(t * .4) : 0));
+  const jaw = Math.round(6 * open), heave = 1 + .03 * laughT + .05 * (e.heave || 0) + .008 * Math.sin(t * .05);
+  // the head: it lolls on its neck (80, 58), goes back to laugh, and lets go at the end
+  const loll = Math.sin(t * .021) * .06 + .12 * laughT + dk * dk * .9, hy = Math.round(Math.sin(t * .05) * .8 - 2 * (e.heave || 0));
+  c.save();
+  if (e.flash) c.filter = 'brightness(1.35) saturate(.9)'; // milder than the shared hit flash: under steady fire that one keeps him white
+  c.rotate(dk * .5); c.translate(0, dk * 14);
+  lay(c, ART[0]);
+  lay(c, ART[1], 128, 70, sackB ? Math.sin(t * .6) * .05 * sackB : 0, 0, 0, 1 + .07 * sackB); // something in the sack pushes
+  lay(c, ART[2], 62, 92, 0, 0, 0, heave);
+  lay(c, ART[3], 80, 58, loll, 0, hy + jaw);
+  lay(c, ART[4], 80, 58, loll, 0, hy);
+  // the coal in the throat, the one warm light on him
+  if (coalT > 0) { c.save(); c.globalCompositeOperation = 'lighter'; glow(73 - AX, 43 - AY + jaw * .5, 5 + 9 * coalT, '255,90,30', .75 * coalT); c.restore(); }
+  lay(c, ART[5]);
+  if (e.ph) { // burst open from the split on, spasming on THE SPILL
+    const g = st === 'spill' ? Math.min(1, w / SN.spewT) : 0, k = e.tr > 0 ? Math.min(1, (100 - e.tr) / 24) : 1;
+    lay(c, ART[6], 69, 84, 0, 0, 0, k * (1 + .02 * Math.sin(t * .13) + .12 * g + (g ? .04 * Math.sin(t * .9) : 0)));
+  }
+  c.restore();
+}
+
 function draw(c, e) {
+  if (artReady()) return drawArt(c, e);
   build();
   const t = e.t2 || 0, Z = SN.z, dying = e.st === 'dying', dk = dying ? Math.min(1, e.wt / SN.dieF) : 0;
   const st = e.st, w = e.wt || 0;
@@ -187,8 +228,9 @@ function draw(c, e) {
 }
 
 const DASH = [4, 4], SOLID = [];
-/** the telegraphs: the coal's aim line and the run's lane */
+/** the telegraphs: the coal's aim line the run's lane, and everything he lets loose */
 function under(e) {
+  drawSantaKit(e);
   const st = e.st, w = e.wt || 0;
   if (st === 'coal') {
     const Z = SN.z, k = w / SN.coalT, lock = w > SN.coalT - SN.coalLock, mx = e.x + (HX - 4) * Z, my = e.y + (HY + 9) * Z;
@@ -197,7 +239,7 @@ function under(e) {
     for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a + i * SN.coalSpread) * 520, my + Math.sin(a + i * SN.coalSpread) * 520); ctx.globalAlpha = i ? .5 + .5 * k : 1; ctx.stroke(); }
     ctx.restore();
   } else if (st === 'run') {
-    const k = Math.min(1, w / SN.chargeT), lock = w > SN.chargeT - 16, y = e.ly, hw = 26;
+    const k = Math.min(1, w / SN.chargeT), lock = w > SN.chargeT - SN.chargeLock, y = e.ly, hw = SN.chargeHw;
     ctx.save();
     ctx.beginPath(); ctx.rect(0, y - hw, e.x - 56, 2 * hw); ctx.clip();
     ctx.strokeStyle = `rgba(255,90,60,${.25 + .35 * k})`; ctx.lineWidth = 1.5; hatch(0, y - hw, e.x, y + hw, 7, $.T * (lock ? 0 : .5));

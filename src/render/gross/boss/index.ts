@@ -1,7 +1,7 @@
 // The render side of the stage-boss registry (D55): every registered boss's art, from its file in this folder (the
 // default export, named by the kind), as render/gross/mid/index.ts does for the midbosses. `_name.ts` is a helper.
 import type { MidArt } from '../mid';
-import { BOSS_SIM, bossFor } from '../../../enemies/boss/registry';
+import { BOSS_SIM, bossFor, orbitBoss } from '../../../enemies/boss/registry';
 import '../../../enemies/boss'; // every boss's sim side registered before checkBosses reads BOSS_SIM
 
 const files = import.meta.glob<{ default: MidArt }>(['./*.ts', '!./index.ts', '!./_*.ts'], { eager: true });
@@ -14,7 +14,7 @@ export const BOSS_DRAW = Object.fromEntries(Object.entries(BOSS_ART).map(([k, a]
 /** fail loudly at boot (main.ts): a boss bossFor can place with no sim file (defineBoss) or no art file, or art with no
  *  sim. In a bundle a load-order slip would otherwise drop the boss silently and the biome's own would fight there */
 export function checkBosses(): void {
-  const want = new Set([bossFor(0, 0, true), bossFor(1, 0, true)].filter(Boolean) as string[]); // slot 0: HOLIDAY GRODIUS places one there too
+  const want = new Set([orbitBoss(true), bossFor(0, 0, true), bossFor(1, 0, true)].filter(Boolean) as string[]); // orbitBoss: HOLIDAY GRODIUS's first boss
   const bad = [...want, ...Object.keys(BOSS_ART), ...Object.keys(BOSS_SIM)].filter((k, i, a) => a.indexOf(k) === i && (!BOSS_SIM[k] || !BOSS_ART[k]));
   if (bad.length) throw new Error('stage-boss registry: ' + bad.map((k) => `${k} (${BOSS_SIM[k] ? 'no render/gross/boss file' : 'no enemies/boss defineBoss'})`).join(', '));
 }

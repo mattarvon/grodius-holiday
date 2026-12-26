@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { HOLIDAY } from './holiday/flag';
 import { coalOn, krampusTake } from './holiday/krampus';
+import { lateStart, startLate } from './holiday/start';
 import { $ } from './state';
 import { PH, R, clamp, dist2, pick, ri, rr, swapRm } from './core';
 import { lv, save } from './save';
@@ -85,6 +86,7 @@ export function newGame(startL = 0) {
   if (tz != null) $.G.tier = tz;
   perksReset();
   startLoop(startL);
+  if (HOLIDAY && startL === 0) startLate($.G, $.P, lateStart(layout()), CP.lead); // HOLIDAY GRODIUS: SAINT NICK at ~80 s (holiday/start.ts)
 }
 /** the layout that was active before RESUME switched to the checkpoint's (menus.ts restores it at the next DESCEND) */
 export let resumedFrom = null;

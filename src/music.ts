@@ -7,7 +7,8 @@ import { xmasUrl, xmasWarm } from './holiday/jingle';
 import { $ } from './state';
 import { AU } from './audio';
 import { SET } from './save';
-import { row, slotOf } from './layout';
+import { layout, row, slotOf } from './layout';
+import { orbitBoss } from './enemies/boss/registry';
 import { musicIntensity, INTENSITY, RELEASE_TAU, EQ, shelfDb, driveFor, driveMakeup, droneTarget, droneDetune, MUSIC_TONE, toneDrive, toneMakeup } from './audiomix';
 
 const URLS = import.meta.glob('./music/*.ogg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -198,6 +199,7 @@ function xmasWanted(w) {
   const m = $.G.mini;
   if (m && (m.k === 'santa' || m.k === 'rudolph')) return x('xmas-boss');
   const r = row($.G.stage || 0);
+  if (r && r.kind === 'orbit' && $.G.tally && orbitBoss(!!layout().picker)) return x('xmas-boss'); // SAINT NICK's track runs through the stage card, as the Maw's does
   if (r && (r.kind === 'orbit' || r.kind === 'drive') && !$.G.bossStarted && !(m && m.stageBoss) && !$.G.tally) return x('xmas-stage');
   return w;
 }

@@ -13,7 +13,7 @@
 import { HOME } from './midpick';
 import { layout, row, stageOfSlot } from './layout';
 import { ROSTER } from './enemies/mid/roster';
-import { bossFor } from './enemies/boss/registry';
+import { bossFor, orbitBoss } from './enemies/boss/registry';
 
 /** built at boot and never dropped, in build order: what the title's idle time should reach first */
 export const BOOT_ART: readonly string[] = ['hero', 'eyes', 'derelict', 'maw:orbit', ...ROSTER.filter((r) => r.boot && !r.wip).map((r) => r.k), 'drive'];
@@ -39,6 +39,9 @@ export interface WarmRun {
  *  picks, so its stage gets the biome's home midboss, the one biomes.ts spawns there */
 export function routeArt(G: WarmRun | null | undefined): string[] {
   const out: string[] = [];
+  // HOLIDAY GRODIUS: the Orbit's registered boss is route art from the run's first frame (null on every regular run)
+  const ob = G && row(G.stage)?.kind === 'orbit' ? orbitBoss(!!layout().picker) : null;
+  if (ob) out.push(ob);
   if (!G || !G.route) return out;
   G.route.forEach((b, s) => {
     const i = stageOfSlot(s);

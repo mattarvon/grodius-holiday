@@ -61,6 +61,9 @@ export function xsfx(k: string) {
     case 'rip': // a sodden parcel tearing
       nz({ f: 1800, f2: 600, dur: .16, vol: .07, ft: 'bandpass', q: 1.5, wet: .15 });
       nz({ f: 300, dur: .12, vol: .07, ft: 'lowpass', wet: .1, at: .03 }); break;
+    case 'boom': // a reindeer or an ornament going off: a dull thump, then bone and glass
+      nz({ f: 420, f2: 60, dur: .4, vol: .15, ft: 'lowpass', wet: .3 }); tone({ type: 'triangle', f: 80, f2: 32, dur: .35, vol: .12, lp: 260, wet: .2 });
+      nz({ f: 2350, f2: 900, dur: .18, vol: .05, ft: 'bandpass', q: 2, wet: .3, at: .04 }); break;
     case 'spit': nz({ f: 900, f2: 300, dur: .14, vol: .08, ft: 'bandpass', q: 2, wet: .15 }); break;
     case 'whip': // the harness snapping taut, the runners on ice
       nz({ f: 3000, f2: 500, dur: .12, vol: .09, ft: 'bandpass', q: 1, wet: .2 });
