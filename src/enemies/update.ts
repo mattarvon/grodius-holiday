@@ -668,6 +668,7 @@ export function updEnemy(e) {
     default: { // the midbosses (enemies/mid/) and the registered stage bosses (enemies/boss/): one file per kind
       const m = MID_SIM[e.k] || BOSS_SIM[e.k];
       if (m) m.update(e);
+      else if (e.upd) e.upd(e); // a registered boss's own shootable child (enemies/boss/_santakit.ts)
     }
   }
   if (!e.mini && e.k !== 'nailbar' && e.t > 90 && (e.x < -50 || e.x > W + 70 || e.y < -60 || e.y > PH + 60)) e.dead = true;
@@ -903,6 +904,7 @@ export function killEnemy(e, dir = 1) {
     for (const s of eshots) for (let k = 0; k < 2; k++) drop(s.x, s.y, rr(-1, 1), rr(-1, 1), 1.4, 0, 90);
     eshots.length = 0;
   } else if (BOSS_SIM[e.k]) BOSS_SIM[e.k].kill(e); // a registered stage boss: its readout, reward and stage clear (D55)
+  else if (e.xk) e.xk(e); // ...and its shootable child's death (enemies/boss/_santakit.ts: the blast, the needles)
   if (e.own && e.own.mid) MID_SIM[e.own.k]?.kidKill?.(e, e.own); // a midboss's child (spawned with own: the parent)
   if (e.mid) { // biome midboss: two pods, the stage goes on
     for (const b of e.bars || []) if (!b.dead) killEnemy(b, -1);

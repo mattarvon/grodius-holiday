@@ -4,10 +4,12 @@
 // a shot first. Only the silhouette changes; the hitbox is the shot's own r. Render only: $.T for motion, no RNG.
 import { $ } from '../../state';
 import { ctx } from '../../core';
+import { drawThrown } from './santakit';
 
 /** draw s if it is a holiday shot (s.xm); false for every other shot */
 export function drawXmShot(s): boolean {
   const k = s.xm;
+  if (drawThrown(s)) return true; // an ornament, or a parcel with its own strip
   if (k === 'gift') { // a sodden parcel, tumbling: dark wrap, the ribbon in enemy green
     ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.t * .09);
     ctx.fillStyle = '#050800'; ctx.fillRect(-5, -5, 10, 10);

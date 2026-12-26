@@ -8,10 +8,11 @@
 // The tables are read at call time, never at load: the render modules sit in an import cycle.
 import { drawCalf, drawYeti } from './reskin';
 import { MID_X } from './mids';
+import { drawDeer, drawTree } from './santakit';
 import { BOSS_X, xmasDrive } from './bosses';
 export { xmasBack, xmasTerrain, xmasFront, xmasLit } from './stage';
 export { xmasDrive };
-const OWN = { mutant: drawYeti, hatch: drawCalf };
+const OWN = { mutant: drawYeti, hatch: drawCalf, xdeer: drawDeer, xtree: drawTree };
 /** a holiday replacement draw for kind k, or null */
 export function xmasFn(k) { return OWN[k] || MID_X.rep[k] || BOSS_X.rep[k] || null; }
 /** the holiday dressing over e's own art (local frame), if its kind has one */

@@ -26,6 +26,7 @@ import { INTERIOR_MIX, ORBIT_MIX, genFiller, noteCells, pickCells } from '../cel
 import { sfx } from '../audio';
 import { startBoss } from '../boss/update';
 import { ceilAt, floorAt } from '../world';
+import { BOSS_SIM, orbitBoss } from './boss/registry';
 import { ufoWarn } from './mid/ufo';
 import { SOLID, spawnPiston, spawnPistonPair } from '../solids'; // W3a's space engine (W3A-API.md): THE STROKE
 import { banner, behindWave, corpse, crawler, dolls, edgeWave, eyeT, flayer, formation, hatch, knot, logLine, maw, mutant, sentry, womb } from './spawn';
@@ -471,6 +472,20 @@ export function stageScript(i, rs) {
       if (ufoRow() === r) at('ufo')(ufoDrift().at, ufoWarn); // SQUID SAUCER 2000, the Open Orbit midboss (enemies/mid/ufo.ts): eats the filler while it's up
       play('oC', ORBIT_C);
       play('oD', ORBIT_D);
+    }
+    // HOLIDAY GRODIUS: a registered boss ends the Orbit in the Maw's place (registry.ts orbitBoss; null on every regular
+    // run). Same two script x values, so the checkpoints, the held screen and the fork's gate stay where they were
+    const ob = orbitBoss(!!layout().picker), SB = ob && BOSS_SIM[ob];
+    if (SB) {
+      if (SB.runup) at('runup')(r.warnX - r.x0 - 240, () => logLine(SB.runup)); // in the quiet run-up, ~4 s before the WARNING
+      at('warn')(r.warnX - r.x0, () => { // miniWarn's banner and sting; the script, not a pend, brings it in at bossX
+        SB.warn?.();
+        banner('WARNING', SB.name, '#ff2a2a', 170, true);
+        sfx.dread();
+        $.G.glitch = 10;
+      });
+      at('boss:' + ob)(r.bossX - r.x0, () => SB.spawn(''));
+      return S;
     }
     at('warn')(r.warnX - r.x0, () => {
       banner('SOMETHING IS COMING', 'MASS READING: ORGANIC', undefined, 150);
