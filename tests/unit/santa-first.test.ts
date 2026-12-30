@@ -80,9 +80,12 @@ describe('SAINT NICK placement', () => {
     expect(s.at(-1)).toBe('boss:santa');
     expect(s).not.toContain('maw');
   });
-  it('gives the first biome slot back to its home boss and leaves Rudolph the second, every descent', async () => {
+  it('puts THE KEEPSAKE on the first biome slot in Descents 1 and 3, the home boss there in Descents 2 and 4, Rudolph on the second every descent', async () => {
     const { reg } = await load(true);
-    for (const loop of [0, 1, 2]) { expect(reg.bossFor(0, loop, true)).toBe(null); expect(reg.bossFor(1, loop, true)).toBe('rudolph'); }
+    for (const loop of [0, 1, 2, 3]) {
+      expect(reg.bossFor(0, loop, true)).toBe(loop % 2 === 0 ? 'keepsake' : null);
+      expect(reg.bossFor(1, loop, true)).toBe('rudolph');
+    }
   });
   it('leaves the regular page alone: the Maw ends Open Orbit, the slots are as they were', async () => {
     const m = await load(false);
