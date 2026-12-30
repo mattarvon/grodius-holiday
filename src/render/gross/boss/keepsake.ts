@@ -29,7 +29,8 @@ import { ceilAt, floorAt } from '../../../world';
 import { KB, lobFrames, pendXY, riseCap, rotXY } from '../../../enemies/boss/_keepsake';
 import { glow } from '../../util';
 import { colMark, hatch } from '../../colmark';
-import { BIG_LEN, bigFork as atlasFork, drawFork, mobFork } from '../../fork';
+import { BIG_LEN, bigFork as atlasFork, drawCane, drawFork, mobFork } from '../../fork';
+import { HOLIDAY } from '../../../holiday/flag';
 import { spr, sprReady } from '../../../sprites';
 import { drawParts, emit, fxs, glowC, GROSS, rn, rnd, spray, stepParts, strand } from '../midbosses';
 import { bakedBuilt, bakedDrop, bakedReady, bakedWarm, bf, pour, trackDeath } from '../baked';
@@ -334,13 +335,16 @@ function procHead(c, eye) {
 }
 /** the fork in the soft spot, tines buried; only what stands above the skull shows */
 function wedged(c, e, k) {
-  const x = KB.wx, y = KB.wy + 2, rise = Math.round(6 * k), lean = .14 + (k > .6 ? (hash(e.t >> 1) - .5) * .12 * k : 0);
+  const x = KB.wx, y = KB.wy + 2, rise = Math.round((HOLIDAY ? 9 : 6) * k), lean = .14 + (k > .6 ? (hash(e.t >> 1) - .5) * .12 * k : 0);
   c.save();
   c.beginPath(); c.rect(x - 22, y - 60, 44, 60); c.clip();
   c.translate(x, y); c.rotate(lean);
-  if (!spr(c, FK, 0, 0, -22 - rise, { ax: .5, ay: 0, s: 1.5 })) drawFork(c, 0, -8 - rise, Math.PI / 2, 2);
+  if (HOLIDAY) drawCane(c, 0, CANE_S * 8.4 - 46 - rise, Math.PI / 2, CANE_S); // HOLIDAY GRODIUS: the cane stands where the fork did, its hook 46 px up
+  else if (!spr(c, FK, 0, 0, -22 - rise, { ax: .5, ay: 0, s: 1.5 })) drawFork(c, 0, -8 - rise, Math.PI / 2, 2);
   c.restore();
 }
+/** HOLIDAY GRODIUS: the wedged cane's scale (drawCane: 15 px at 1), the baked fork's 59 px */
+const CANE_S = BIG_LEN / 15;
 /** the crack and the split, head-local: a hairline from the soft spot down to the player-side eye; IT CRACKED opens it
  *  (k 0..1) into a wedge of the ship's meat and the brain round the fork. Mechanism and meat, never bone */
 function crack(c, e, cr) {
@@ -435,8 +439,9 @@ function draw(c, e) {
     const ti = tiltIx(e.th);
     bf(c, K, FACE_L[cr], ti, bx, by);
     bf(c, K, EYE_L[p3 || e.st === 'dying' ? EMPTY : eye], ti, bx, by);
-    bf(c, K, WOUND_L[wd], ti, bx, by);
+    bf(c, K, WOUND_L[HOLIDAY && wd < 2 ? 2 : wd], ti, bx, by); // HOLIDAY GRODIUS: the fork's baked in seat/proud, so the open wound, and the cane drawn in it
     c.save(); c.translate(bx, by); c.rotate(e.th);
+    if (HOLIDAY && wd < 2) wedged(c, e, wd === 1 ? loose(e) : 0);
     if (e.rocker) { crier(c, e); rocker(c, e, eye); } // CRACKED and its dying beat: the three clacks are the rocker's eyes (rocker_shut)
     c.restore();
   } else {
