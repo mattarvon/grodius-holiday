@@ -64,6 +64,11 @@ export const KEEPSAKE_SLOT = 1;
 /** HOLIDAY GRODIUS's stage bosses by biome slot: the first biome stage keeps its home boss (so the Maw is moved later, not
  *  cut), THE LEAD REINDEER ends the second. Read only when HOLIDAY is set */
 export const HOLIDAY_BOSS: readonly (string | null)[] = [null, 'rudolph'];
+/** HOLIDAY GRODIUS: the slot bosses in Descents 1, 3, 5, ...: THE LEAD REINDEER ends the first biome stage and THE KEEPSAKE the
+ *  second, so the Keepsake is the third boss after Santa and Rudolph (Matt, 2026-12-29: "we should include it. As a
+ *  second, third, or fourth boss"; 2026-12-30: "Make it third"). Descents 2, 4, ... fly HOLIDAY_BOSS (the home boss, then
+ *  Rudolph), the original's every-other-descent rule for the Keepsake. Read only when HOLIDAY is set */
+export const HOLIDAY_BOSS_ODD: readonly (string | null)[] = ['rudolph', 'keepsake'];
 /** HOLIDAY GRODIUS: SAINT NICK, EXHUMED ends Open Orbit in the Maw's place (Matt, 2026-12-26: "Make him the first boss") */
 export const HOLIDAY_ORBIT_BOSS = 'santa';
 /** the registered boss that ends Open Orbit, or null for the Maw (every regular run, and short). Every descent, no RNG */
@@ -74,7 +79,7 @@ export const orbitBoss = (picker: boolean): string | null => (HOLIDAY && picker 
  *  THE KEEPSAKE again). No RNG:
  *  the build streams and the checkpoint rebuild see the same draws. Pure */
 export function bossFor(slot: number, loop: number, picker: boolean): string | null {
-  if (HOLIDAY && picker) return HOLIDAY_BOSS[slot] ?? null; // HOLIDAY GRODIUS (src/holiday/flag.ts): its slot bosses, every descent
+  if (HOLIDAY && picker) return ((loop | 0) % 2 === 0 ? HOLIDAY_BOSS_ODD : HOLIDAY_BOSS)[slot] ?? null; // HOLIDAY GRODIUS (src/holiday/flag.ts): its slot bosses
   if (!picker || slot !== KEEPSAKE_SLOT) return null;
   return (loop | 0) % 2 === 0 ? 'keepsake' : null;
 }

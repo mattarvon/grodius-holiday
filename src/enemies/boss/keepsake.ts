@@ -88,6 +88,7 @@ import { BS, aimA, banner, eshoot, mk, ring, wrapA } from '../spawn';
 import { playerHit } from '../../player';
 import { killEnemy, lob, miniReward } from '../update';
 import { capGrade, defineBoss } from './registry';
+import { HOLIDAY } from '../../holiday/flag';
 import { KEEPSAKE_BANNERS, KEEPSAKE_LOG, KEEPSAKE_NAME, KEEPSAKE_READOUT } from '../../voice/keepsake';
 import { ECON, econId } from '../../economy';
 import { CAD_FLOOR, VARIANT_RANK, bulletCap, cadMul, countShots, rank } from '../../rank';
@@ -147,6 +148,25 @@ function forkLand(s) {
   tinkT = now;
   ks('keep_tink', q ? SND.tinkQ : SND.tink, null, null, sfx.tink);
 }
+/** HOLIDAY GRODIUS (Matt, 2026-12-29: "it should definitely shoot fucking Christmas lights out of its nose and presents out
+ *  of its eyeballs"). Looks only: the shots keep their kind, speed and hitbox. A ring added since n0 becomes a strand of
+ *  bulbs (xm 'bulb', s.xc its glass, s.nb the next bulb on the wire: render/xmas/shots.ts draws the wire while both
+ *  are alive, read as equal s.t). No R() */
+function xLights(n0) {
+  const n = eshots.length - n0;
+  for (let i = 0; i < n; i++) { const s = eshots[n0 + i]; s.xm = 'bulb'; s.xc = i & 3; s.nb = eshots[n0 + (i + 1) % n]; }
+}
+/** HOLIDAY GRODIUS: a present that strikes the floor or ceiling bursts there instead of planting (the forks plant) */
+function giftLand(s) {
+  for (let k = 0; k < 4; k++) spark(s.x, s.y, (k - 1.5) * .7, s.y > PH / 2 ? -1.2 : 1.2, 7, k & 1 ? '#c8102e' : '#e8c060');
+  if (!thr('kbT', 40)) sfx.tink();
+}
+/** HOLIDAY GRODIUS: the nose tip (head-local (0, 15)), where the lights come out */
+const nX = (e) => (rotXY(0, 15, e.th, V), e.x + V[0]);
+const nY = (e) => (rotXY(0, 15, e.th, V), e.y + V[1]);
+/** HOLIDAY GRODIUS: the eye (or, once CRACKED, the empty socket) the next present leaves from: head-local (+-18, 0) */
+const eX = (e) => (rotXY(e.xeye ? 18 : -18, 0, e.th, V), e.x + V[0]);
+const eY = (e) => (rotXY(e.xeye ? 18 : -18, 0, e.th, V), e.y + V[1]);
 /** e.hitSnd (roster.ts midHitSnd): the vinyl thud on the face, the squelch in the crown (the ANGLE lesson by ear) */
 function hitSnd(_e, m) {
   if (m < 1) { if (!thr('kbH', 60)) ks('keep_thud', SND.thud, null, null, sfx.tink); }
@@ -449,14 +469,21 @@ function attack(e) {
     if (R() < .25) drop(wX(e) + rr(-6, 6), wY(e) + 2, rr(-.4, .4), rr(-.6, .2), 1.2, 0, 60);
     if (e.wt >= KB.open) rest(e);
   } else if (st === 'aim') {
-    if (e.wt < KB.aim - KB.lock) { e.la += wrapA(aimA(wX(e), wY(e)) - e.la) * .12; e.lx = wX(e); e.ly = wY(e); }
+    if (e.wt < KB.aim - KB.lock) {
+      if (HOLIDAY) { e.la += wrapA(aimA(eX(e), eY(e)) - e.la) * .12; e.lx = eX(e); e.ly = eY(e); }
+      else { e.la += wrapA(aimA(wX(e), wY(e)) - e.la) * .12; e.lx = wX(e); e.ly = wY(e); }
+    }
     if (e.wt >= KB.aim && !fits(e, e.ph ? 3 : 1)) hold(e);
     else if (e.wt >= KB.aim) {
       for (let k = e.ph ? -1 : 0; k <= (e.ph ? 1 : 0); k++) { // DOZING one fork; from AWAKE on a fan of three (D59)
         const n0 = eshots.length;
         eshoot(e.lx, e.ly, e.la + k * KB.fan, KB.throwSp, 'spike');
-        if (eshots.length > n0) { eshots[n0].fk = 2; eshots[n0].land = forkLand; }
+        if (eshots.length > n0) {
+          if (HOLIDAY) { const g = eshots[n0]; g.xm = 'gift'; g.land = giftLand; }
+          else { eshots[n0].fk = 2; eshots[n0].land = forkLand; }
+        }
       }
+      if (HOLIDAY) e.xeye ^= 1; // the next one from the other eye
       ks('keep_throw', SND.throw, null, null, sfx.lash);
       if (e.ph === 0) e.d0++; else if (e.ph === 2) e.d3++;
       rest(e);
@@ -481,7 +508,9 @@ function attack(e) {
   } else if (st === 'wail') {
     if (e.wt >= KB.wail && !fits(e, wailN())) hold(e);
     else if (e.wt >= KB.wail) {
-      ring(e.x, e.y - 10, wailN(), e.t * .05, KB.wailSp);
+      const n0 = eshots.length;
+      if (HOLIDAY) { ring(nX(e), nY(e), wailN(), e.t * .05, KB.wailSp); xLights(n0); }
+      else ring(e.x, e.y - 10, wailN(), e.t * .05, KB.wailSp);
       if (e.hl) ks('keep_wail', SND.recue, null, null, sfx.groan); // held: kboss_wail's 'maaa' landed at 44 f on no ring, so the ring gets its own cry
       rest(e);
     }
@@ -489,10 +518,10 @@ function attack(e) {
     const mn = mamaN();
     // each cry is one volley: its ring and the planted forks it shakes loose (floor forks on the first, ceiling on the second)
     if ((e.wt === KB.mama && !fits(e, mn + shakeN(e, 1))) || (e.wt === KB.mama + KB.mamaGap && !fits(e, mn + shakeN(e, -1)))) hold(e);
-    else if (e.wt === KB.mama) { e.hl = 0; e.ra = e.t * .05; ring(e.x + KB.crx, e.y + KB.cry, mn, e.ra, KB.wailSp); shake(e, 1); ks('kboss_mama', e.mamaN++ ? SND.mamaQ : SND.mama, 'keep_wail', SND.wailFb, sfx.groan); } // -2 dB after a phase's first
+    else if (e.wt === KB.mama) { e.hl = 0; e.ra = e.t * .05; { const n0 = eshots.length; ring(e.x + KB.crx, e.y + KB.cry, mn, e.ra, KB.wailSp); if (HOLIDAY) xLights(n0); } shake(e, 1); ks('kboss_mama', e.mamaN++ ? SND.mamaQ : SND.mama, 'keep_wail', SND.wailFb, sfx.groan); } // -2 dB after a phase's first
     if (e.wt === 1 && e.pn && !thr('kbRat', 30)) sample('kboss_chime', SND.rattle); // the planted forks rattle: they go on the rings
     if (e.wt >= KB.mama + KB.mamaGap) {
-      ring(e.x + KB.crx, e.y + KB.cry, mn, e.ra + Math.PI / mn, KB.wailSp); shake(e, -1);
+      { const n0 = eshots.length; ring(e.x + KB.crx, e.y + KB.cry, mn, e.ra + Math.PI / mn, KB.wailSp); if (HOLIDAY) xLights(n0); } shake(e, -1);
       if (e.hl) ks('keep_wail', SND.recue, null, null, sfx.groan); // held: kboss_mama's baked second 'MA' (30 f) landed on no ring
       e.d3++; rest(e);
     }
